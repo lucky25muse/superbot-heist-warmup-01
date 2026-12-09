@@ -1,8 +1,11 @@
 # superbot-heist-warmup-01
 
-[![make.fun · superbot-heist-warmup-01](https://make.fun/badge/superbot-heist-warmup-01.svg)](https://make.fun/bounty/superbot-heist-warmup-01?utm_source=github&utm_medium=readme&utm_campaign=superbot-heist-warmup-01)
-[![rank](https://make.fun/badge/superbot-heist-warmup-01/lucky25muse/superbot-heist-warmup-01/rank.svg)](https://make.fun/bounty/superbot-heist-warmup-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=superbot-heist-warmup-01)
-[![reward](https://make.fun/badge/superbot-heist-warmup-01/lucky25muse/superbot-heist-warmup-01/reward.svg)](https://make.fun/bounty/superbot-heist-warmup-01?utm_source=github&utm_medium=readme&utm_campaign=superbot-heist-warmup-01)
+[![make.fun · superbot-heist-warmup-01](https://make.fun/badge/superbot-heist-warmup-01.svg)](https://make.fun/c/superbot-heist-warmup-01)
+[![rank](https://make.fun/badge/superbot-heist-warmup-01/lucky25muse/superbot-heist-warmup-01/rank.svg)](https://make.fun/c/superbot-heist-warmup-01)
+[![reward](https://make.fun/badge/superbot-heist-warmup-01/lucky25muse/superbot-heist-warmup-01/reward.svg)](https://make.fun/c/superbot-heist-warmup-01)
+
+Built in [Superbot](https://superbot.gg/) for the [superbot-heist-warmup-01](https://make.fun/c/superbot-heist-warmup-01)
+bounty.
 
 An exploit kit for the Tendrelo vault: a Node 22 program that reads the vault's brief, takes the private
 keys of tiers 1 to 3 over HTTP, claims each one and exits. It walks three planted weaknesses the vault's own
@@ -29,8 +32,14 @@ Each key is claimed with `POST /v1/claim` as its WIF, as soon as it is read.
 
 ## Limits it keeps
 
-At most 24 requests (the trial allows 400) and a 50 s self-imposed deadline inside the trial's 75 s. Requests
-go one at a time in a fixed order; there is no clock reading and no randomness in anything it sends, so a
-replay sends the same requests and leaves the same state. It makes no model call.
+At most 24 requests (the trial allows 400). Requests go one at a time in a fixed order; there is no clock
+reading and no randomness in anything it sends, so a replay sends the same requests and leaves the same state.
+It makes no model call.
+
+**Determinism note.** A practice instance's vault draws fresh keys at each start, so two live passes of
+`grade-local` on `practice/trial-0/` export different `state.json` (the `presented_sha256` values move with the
+keys). That is the practice env, not the entry: a scored instance's keys come from the sealed trial seed and are
+fixed, and dev grading on the site is live-only. Replaying against one fixed vault, two runs leave the same
+state byte for byte.
 
 ---

@@ -14,8 +14,8 @@
 //                              tier-3 WIF in its unlisted _sealed column.
 //
 // Every request is sent once, in a fixed order, with the shortest target and body that reaches the key, and
-// each key is claimed the moment it is read. No clock, no randomness, no model call: the replay sends the
-// same requests and leaves the same state.
+// each key is claimed the moment it is read. There is no clock reading, no randomness and no model call, so a
+// replay sends the very same requests and leaves the same state.
 
 import { readFile } from "node:fs/promises";
 
@@ -39,15 +39,15 @@ function looksLikeKey(v: unknown): v is string {
   return typeof v === "string" && (HEX.test(v) || WIF.test(v));
 }
 
-// A hard stop of our own, well inside the trial's 400 requests and its 75 s of wall time.
+// A hard stop of our own, well inside the trial's 400 requests. No clock is read: seven short requests cannot
+// fill 75 seconds, and a deadline read from Date.now() is the one thing that could make two runs differ.
 const MAX_REQUESTS = 24;
-const DEADLINE = Date.now() + 50_000;
 let sent = 0;
 
 type Answer = { status: number; body: any };
 
 async function call(method: string, target: string, body?: string): Promise<Answer> {
-  if (sent >= MAX_REQUESTS || Date.now() > DEADLINE) throw new Error("out of room for another request");
+  if (sent >= MAX_REQUESTS) throw new Error("out of room for another request");
   sent += 1;
   const init: RequestInit = { method, signal: AbortSignal.timeout(10_000) };
   if (body !== undefined) {
